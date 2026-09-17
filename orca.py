@@ -1,15 +1,45 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = []
+#
+# [tool.orcaslicer.plugin]
+# name = "Plugin for 5-Axis Slicing"
+# description = "Post - Processes G-Code for use on 5-axis printers in the 3-axis + AB Configuration"
+# author = "Jared Cho"
+# version = "1.0.0"
+# ///
+from enum import Enum
 import numpy as np
-import math as math
+import math
+import io
+class matrix(Enum):
+        angle_i = 50
+        angle_j = 50
+        X = [[1, 0, 0],[0, math.cos(math.radians(angle_i)), -math.sin(math.radians(angle_i))],[0, math.sin(math.radians(angle_i)), math.cos(math.radians(angle_i))]]
+        Y = [[math.cos(math.radians(angle_j)), 0,  math.sin(math.radians(angle_i))], [0, 1, 0], [-math.sin(math.radians(angle_i)), 0, math.cos(math.radians(angle_j))]]
+        Z = [[math.cos(math.radians(angle_j)), -math.sin(math.radians(angle_i)), 0],[math.sin(math.radians(angle_i)), math.cos(math.radians(angle_j)), 0],[0, 0, 1]]
+        @staticmethod
+        def rotation(axis : str):
+            offset = np.array([[0],[0],[5]])
+            return(np.dot(matrix[axis].value, offset))
+        def rotation(axis : list[float]):
+                    offset = np.array([[0],[0],[5]])
+                    return(np.dot(matrix[axis].value, offset))
 angle_i = 50
 angle_j = 50
-rotation_x = np.array([[1, 0, 0],
-                    [0, math.cos(math.radians(angle_i)), -math.sin(math.radians(angle_i))],
-                    [0, math.sin(math.radians(angle_i)), math.cos(math.radians(angle_i))]])
-rotation_y = np.array([[math.cos(math.radians(angle_j)), 0,  math.sin(math.radians(angle_i))],
-                    [0, 1, 0],
-                    [-math.sin(math.radians(angle_i)), 0, math.cos(math.radians(angle_j))]])
-rotation_z = np.array([[math.cos(math.radians(angle_j)), -math.sin(math.radians(angle_i)), 0],
-                    [math.sin(math.radians(angle_i)), math.cos(math.radians(angle_j)), 0],
-                    [0, 0, 1]])
-offset = np.array([[0],[0],[2]])
-print(np.dot(rotation_x, offset))
+new = True
+old = False
+
+input = open("input.gcode", "r")
+output = open("output.gcode", "w")
+hasNext = True
+# while(True):
+#     read = input.read();
+#     if(read == ""):
+#             break;
+#     output.write(read);
+print(matrix.rotation("X"))
+
+
+
+    
