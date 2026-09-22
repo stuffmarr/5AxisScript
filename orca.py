@@ -23,8 +23,22 @@ class matrix(Enum):
             offset = np.array([[0],[0],[5]])
             return(np.dot(matrix[axis].value, offset))
         def rotation(axis : list[float]):
-                    offset = np.array([[0],[0],[5]])
-                    return(np.dot(matrix[axis].value, offset))
+                offset = np.array([[0],[0],[5]])
+                return(np.dot(matrix[axis].value, offset))
+class command:
+    def __init__(self, command): 
+        self.command = command
+    @staticmethod
+    def parse(command : str):
+        reader = command.split()
+        match reader[0]:
+            case "G1" | "G2":
+                print("hi")
+            case _:
+                  return "".join(reader)
+                        
+            
+
 angle_i = 50
 angle_j = 50
 new = True
@@ -33,13 +47,14 @@ old = False
 input = open("input.gcode", "r")
 output = open("output.gcode", "w")
 hasNext = True
-# while(True):
-#     read = input.read();
-#     if(read == ""):
-#             break;
-#     output.write(read);
-print(matrix.rotation("X"))
-
+while(True):
+    read = input.readline()
+    if read == "":
+            print("done parsing")
+            break;
+    print(read)
+    # print(matrix.rotation("X"))
+    output.write(command.parse(read))
 
 
     
