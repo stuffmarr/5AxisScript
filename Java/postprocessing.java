@@ -35,13 +35,16 @@ public class PostProcessing{
     }
     public void process(){
         File out = new File("output.txt");
+        try(){out.createNewFile();}
+        catch(IOException e){
+            System.out.println("Failed" + e);
+        }
         try(BufferedReader reader = new BufferedReader(new FileReader(INPUT));
-             out.createNewFile();
              BufferedWriter writer = new BufferedWriter(new FileWriter(out));) {
             
              
         } catch (IOException e) {
-            System.out.println("File Already Exists" + e);
+            System.out.println("Failed" + e);
         }
 
        
