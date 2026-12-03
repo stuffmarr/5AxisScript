@@ -8,6 +8,8 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.regex.Pattern;
+
+import javax.print.DocFlavor.READER;
 public class PostProcessing{
 
     //Matches and captures X100, Y0.1, E.1, etc
@@ -20,7 +22,17 @@ public class PostProcessing{
     private double currentB = 0.0;
     private double currentC = 0.0;
     private final double NOZZLEOFFSET;
-    private final File INPUT;
+    private final File IN;
+    private final File OUT;
+
+    public PostProcessing(double nozzleOffset, File in) throws IOException{
+        this.NOZZLEOFFSET = nozzleOffset;
+        this.IN = in;
+        this.OUT = new File("output.gcode");
+        if(!OUT.createNewFile())
+            System.err.println("File output.gcode already exists");
+        
+    }
 
     public static double[] nozzleUnitVector(double b, double c){
         double x = Math.sin(Math.toRadians(b)) * Math.cos(Math.toRadians(c));
@@ -29,27 +41,16 @@ public class PostProcessing{
         return new double[]{x,y,z};
     }
 
-    public PostProcessing(double nozzleOffset, File in){
-        this.NOZZLEOFFSET = nozzleOffset;
-        this.INPUT = in;
-    }
     public void process(){
-        File out = new File("output.txt");
-        try(){out.createNewFile();}
-        catch(IOException e){
-            System.out.println("Failed" + e);
-        }
-        try(BufferedReader reader = new BufferedReader(new FileReader(INPUT));
-             BufferedWriter writer = new BufferedWriter(new FileWriter(out));) {
-            
-             
-        } catch (IOException e) {
-            System.out.println("Failed" + e);
-        }
-
-       
-
+        
     }
+    public void adjustFile() throws IOException{ 
+        try(BufferedReader reader = new BufferedReader(new FileReader(IN));
+            BufferedWriter writer = new BufferedWriter(new FileWriter(OUT));){
+
+        }
+    }
+
     //Getters and Setters - Encapsulation
     public void setCurrentX(double x){
         currentX = x;
