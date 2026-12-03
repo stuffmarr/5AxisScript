@@ -1,11 +1,14 @@
 //Author: Jared Cho
 //Name:5-axis Post-Processing Script for GCode
 //Note! - uses XYZ BC B = Zenith C = Azimuth
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.regex.Pattern;
 public class PostProcessing{
-    public static void main(String[] args) {
 
-    }
     //Matches and captures X100, Y0.1, E.1, etc
     public static final Pattern AXIS_PATTERN = Pattern.compile("([A-Za-z])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))");
     
@@ -15,6 +18,8 @@ public class PostProcessing{
     private double currentZ = 0.0;
     private double currentB = 0.0;
     private double currentC = 0.0;
+    private final double NOZZLEOFFSET;
+    private final File INPUT;
 
     public static double[] nozzleUnitVector(double b, double c){
         double x = Math.sin(Math.toRadians(b)) * Math.cos(Math.toRadians(c));
@@ -23,8 +28,9 @@ public class PostProcessing{
         return new double[]{x,y,z};
     }
 
-    public PostProcessing(double nozzleOffset){
-
+    public PostProcessing(double nozzleOffset, File in){
+        this.NOZZLEOFFSET = nozzleOffset;
+        this.INPUT = in;
     }
     
     //Getters and Setters - Encapsulation

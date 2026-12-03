@@ -4,5 +4,7 @@ public class Run{
         if(args.length != 1){
             System.err.println("Please provide one Argument: the input g-code file");
         }
+        PostProcessing run = new PostProcessing(Integer.parseInt(args[0]), new File(args[1]));
+        
     }
 }
