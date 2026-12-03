@@ -1,0 +1,8 @@
+import java.io.*;
+public class Run{
+    public static void main(String[] args) throws IOException{
+        if(args.length != 1){
+            System.err.println("Please provide one Argument: the input g-code file");
+        }
+    }
+}

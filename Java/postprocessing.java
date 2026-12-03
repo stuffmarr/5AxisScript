@@ -1,5 +1,51 @@
+//Author: Jared Cho
+//Name:5-axis Post-Processing Script for GCode
+//Note! - uses XYZ BC B = Zenith C = Azimuth
+import java.util.regex.Pattern;
 public class PostProcessing{
     public static void main(String[] args) {
-        
+
     }
+    //Matches and captures X100, Y0.1, E.1, etc
+    public static final Pattern AXIS_PATTERN = Pattern.compile("([A-Za-z])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))");
+    
+    //Maintains state for absolute vs. relative switches
+    private double currentX = 0.0;
+    private double currentY = 0.0;
+    private double currentZ = 0.0;
+    private double currentB = 0.0;
+    private double currentC = 0.0;
+
+    public static double[] nozzleUnitVector(double b, double c){
+        double x = Math.sin(Math.toRadians(b)) * Math.cos(Math.toRadians(c));
+        double y = Math.sin(Math.toRadians(b)) * Math.sin(Math.toRadians(c));
+        double z = Math.cos(Math.toRadians(c));
+        return new double[]{x,y,z};
+    }
+
+    public PostProcessing(double nozzleOffset){
+
+    }
+    
+    //Getters and Setters - Encapsulation
+    public void setCurrentX(double x){
+        currentX = x;
+    }
+     public void setCurrentY(double y){
+        currentY = y;
+    }
+     public void setCurrentZ(double z){
+        currentZ = z;
+    }
+    public double getCurrentX(){
+        return currentX;
+    }
+    public double getCurrentY(){
+        return currentY;
+    }
+    public double getCurrentZ(){
+        return currentZ;
+    }
+
 }
+
