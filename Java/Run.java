@@ -6,6 +6,7 @@ public class Run{
         }
         PostProcessing run = new PostProcessing(Integer.parseInt(args[0]), new File(args[1]));
         run.process();
+        System.out.println("Output Written to output.gcode");
         
     }
 }

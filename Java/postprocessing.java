@@ -1,11 +1,12 @@
 //Author: Jared Cho
 //Name:5-axis Post-Processing Script for GCode
 //Note! - uses XYZ BC B = Zenith C = Azimuth
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileReader;
 import java.io.FileWriter;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.IOException;
 import java.util.regex.Pattern;
 public class PostProcessing{
 
@@ -32,7 +33,20 @@ public class PostProcessing{
         this.NOZZLEOFFSET = nozzleOffset;
         this.INPUT = in;
     }
-    
+    public void process(){
+        File out = new File("output.txt");
+        try(BufferedReader reader = new BufferedReader(new FileReader(INPUT));
+             out.createNewFile();
+             BufferedWriter writer = new BufferedWriter(new FileWriter(out));) {
+            
+             
+        } catch (IOException e) {
+            System.out.println("File Already Exists" + e);
+        }
+
+       
+
+    }
     //Getters and Setters - Encapsulation
     public void setCurrentX(double x){
         currentX = x;
