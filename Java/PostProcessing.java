@@ -92,18 +92,40 @@ public class PostProcessing{
         }
     }    
     double[] tranform = nozzleUnitVector(currentB, currentC);
-    X = X + NOZZLEOFFSET * tranform[0];
-    Y = Y + NOZZLEOFFSET * tranform[1];
-    Z = Z + NOZZLEOFFSET * tranform[2];
-
-    if(X != null) currentX += X;
-    if(Y != null) currentX += Y;
-    if(Z != null) currentX += Z;
-    if(B != null) currentX += B;
-    if(C != null) currentX += C;
-    if(E != null) currentX += E;
-    if(F != null) currentX += F;
-
+    StringBuilder out = new StringBuilder();
+    out.append(nonAxis);
+    if(X != null){
+         X = X + NOZZLEOFFSET * tranform[0];
+        currentX += X;
+        out.append("X").append(X);
+    }
+    if(Y != null){
+        Y = Y + NOZZLEOFFSET * tranform[1];
+        currentY += Y;
+        out.append("Y").append(Y);
+    }
+    if(Z != null){ 
+        Z = Z + NOZZLEOFFSET * tranform[2];
+        currentZ += Z;
+        out.append("Z").append(Z);
+    }
+    if(B != null){ 
+        currentB += B;
+        out.append("B").append(B);
+    }
+    if(C != null){
+        currentC += C;
+        out.append("C").append(C);
+    }
+    if(E != null){ 
+        out.append("E").append(E);
+    }
+    if(F != null){
+        out.append("F").append(F);
+    }
+    out.append(comment);
+   
+    return out.toString();
     
     }
 
