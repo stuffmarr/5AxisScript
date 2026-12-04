@@ -91,8 +91,20 @@ public class PostProcessing{
             nonAxis.append(tail.trim()).append(" ");
         }
     }    
+    double[] tranform = nozzleUnitVector(currentB, currentC);
+    X = X + NOZZLEOFFSET * tranform[0];
+    Y = Y + NOZZLEOFFSET * tranform[1];
+    Z = Z + NOZZLEOFFSET * tranform[2];
 
+    if(X != null) currentX += X;
+    if(Y != null) currentX += Y;
+    if(Z != null) currentX += Z;
+    if(B != null) currentX += B;
+    if(C != null) currentX += C;
+    if(E != null) currentX += E;
+    if(F != null) currentX += F;
 
+    
     }
 
     //File Management - move to new class later
