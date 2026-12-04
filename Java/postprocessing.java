@@ -7,24 +7,27 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.print.DocFlavor.READER;
 public class PostProcessing{
 
     //Matches and captures X100, Y0.1, E.1, etc
     public static final Pattern AXIS_PATTERN = Pattern.compile("([A-Za-z])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))");
-    
+    //Matches and Caputures G1, G2
+    public static final Pattern G_PATTERN = Pattern.compile("(?i)^G0?1(\\s+.*)?$");
     //Maintains state for absolute vs. relative switches
     private double currentX = 0.0;
     private double currentY = 0.0;
     private double currentZ = 0.0;
     private double currentB = 0.0;
     private double currentC = 0.0;
+    //Specific Inputs
     private final double NOZZLEOFFSET;
     private final File IN;
     private final File OUT;
 
+    //Constructor
     public PostProcessing(double nozzleOffset, File in) throws IOException{
         this.NOZZLEOFFSET = nozzleOffset;
         this.IN = in;
@@ -33,7 +36,7 @@ public class PostProcessing{
             System.err.println("File output.gcode already exists");
         
     }
-
+    // Nozzle Vector Calculations
     public static double[] nozzleUnitVector(double b, double c){
         double x = Math.sin(Math.toRadians(b)) * Math.cos(Math.toRadians(c));
         double y = Math.sin(Math.toRadians(b)) * Math.sin(Math.toRadians(c));
@@ -41,15 +44,75 @@ public class PostProcessing{
         return new double[]{x,y,z};
     }
 
-    public void process(){
-        
+    //Main Logic
+    public String process(String in){
+        if(in == null || in.isBlank())
+                return in;
+        int semicolonLoc = in.indexOf(";"); // For comments
+        if(semicolonLoc == 0) return in;
+        String data = semicolonLoc >= 0 ? in.substring(0,semicolonLoc) : in;
+        String comment = semicolonLoc >= 0 ? in.substring(semicolonLoc) : "";
+        data = data.trim();
+        Matcher gMatcher = G_PATTERN.matcher(in);
+        if(!gMatcher.matches()) return in;
+
+        Double X = null;
+        Double Y = null;
+        Double Z = null;
+        Double B = null;
+        Double C = null;
+        Double E = null;
+        Double F = null;
+        StringBuilder nonAxis = new StringBuilder();
+        Matcher aMatcher = AXIS_PATTERN.matcher(in);
+        int lastEnd = 0;
+        while(aMatcher.find()){
+            String part = data.substring(lastEnd, aMatcher.start());
+            if(!data.isBlank()){
+                nonAxis.append(part.trim()).append(" ");
+            }
+            lastEnd = aMatcher.end();
+            char axis = Character.toUpperCase(aMatcher.group(1).charAt(0));
+            double val = Double.parseDouble(aMatcher.group(2));
+            switch(axis){
+                case 'X' -> X = val;
+                case 'Y' -> Y = val;
+                case 'Z' -> Z = val;
+                case 'B' -> B = val;
+                case 'C' -> C = val;
+                case 'E' -> E = val;
+                case 'F' -> F = val;
+                default -> nonAxis.append(axis).append(aMatcher.group(2)).append(" ");
+            }
+        }
+    if(lastEnd < data.length()){
+        String tail = data.substring(lastEnd);
+        if(!tail.isBlank()){
+            nonAxis.append(tail.trim()).append(" ");
+        }
+    }    
+
+
     }
+
+    //File Management - move to new class later
     public void adjustFile() throws IOException{ 
         try(BufferedReader reader = new BufferedReader(new FileReader(IN));
             BufferedWriter writer = new BufferedWriter(new FileWriter(OUT));){
-
+                String line;
+                while((line = reader.readLine()) != null){
+                    writer.write(process(line));
+                    writer.newLine();
+                }
+            writer.flush();
         }
     }
+
+
+
+
+
+
 
     //Getters and Setters - Encapsulation
     public void setCurrentX(double x){
