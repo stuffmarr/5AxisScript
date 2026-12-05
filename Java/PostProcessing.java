@@ -15,13 +15,14 @@ public class PostProcessing{
     //Matches and captures X100, Y0.1, E.1, etc
     public static final Pattern AXIS_PATTERN = Pattern.compile("([A-Za-z])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))");
     //Matches and Caputures G1, G2
-    public static final Pattern G_PATTERN = Pattern.compile("(?i)^G0?1(\\s+.*)?$");
+    public static final Pattern G_PATTERN = Pattern.compile("(?i)^(?:G0?1 | G0?0)(\\s+.*)?$");
     //Maintains state for absolute vs. relative switches
+    private double currentB = 45.0;
+    private double currentC = 45.0;
     private double currentX = 0.0;
     private double currentY = 0.0;
     private double currentZ = 0.0;
-    private double currentB = 0.0;
-    private double currentC = 0.0;
+    private boolean isAbsolute = false;
     //Specific Inputs
     private final double NOZZLEOFFSET;
     private final File IN;
@@ -40,7 +41,7 @@ public class PostProcessing{
     public static double[] nozzleUnitVector(double b, double c){
         double x = Math.sin(Math.toRadians(b)) * Math.cos(Math.toRadians(c));
         double y = Math.sin(Math.toRadians(b)) * Math.sin(Math.toRadians(c));
-        double z = Math.cos(Math.toRadians(c));
+        double z = Math.cos(Math.toRadians(b));
         return new double[]{x,y,z};
     }
 
@@ -55,6 +56,15 @@ public class PostProcessing{
         data = data.trim();
         Matcher gMatcher = G_PATTERN.matcher(in);
         if(!gMatcher.matches()) return in;
+        //Relative vs. Absolute checking
+        if(in.contains("G90")){
+            isAbsolute = false;
+            return in;
+        }
+        else if(in.contains("G91")){
+            isAbsolute = true;
+            return in;
+        }
 
         Double X = null;
         Double Y = null;
@@ -93,42 +103,46 @@ public class PostProcessing{
     }    
     double[] tranform = nozzleUnitVector(currentB, currentC);
     StringBuilder out = new StringBuilder();
-    out.append(nonAxis);
+    out.append(!nonAxis.toString().isEmpty() ? nonAxis.toString().trim() : "G1").append(" ");
     if(X != null){
-         X = X + NOZZLEOFFSET * tranform[0];
-        currentX += X;
-        out.append("X").append(X);
+        X = X + NOZZLEOFFSET * tranform[0];
+        currentX += isAbsolute ? X : currentX + X;
+        out.append("X").append(String.format("%.6f", X)).append(" ");
     }
     if(Y != null){
         Y = Y + NOZZLEOFFSET * tranform[1];
-        currentY += Y;
-        out.append("Y").append(Y);
+        currentY += isAbsolute ? Y : currentY + Y;
+        out.append("Y").append(String.format("%.6f", Y)).append(" ");
     }
     if(Z != null){ 
         Z = Z + NOZZLEOFFSET * tranform[2];
-        currentZ += Z;
-        out.append("Z").append(Z);
+        currentZ += isAbsolute ? Z : currentZ + Z;
+        out.append("Z").append(String.format("%.6f", Z)).append(" ");
     }
     if(B != null){ 
-        currentB += B;
-        out.append("B").append(B);
+        currentB += isAbsolute ? B : currentB + B;
+        out.append("B").append(String.format("%.6f", B)).append(" ");
     }
     if(C != null){
-        currentC += C;
-        out.append("C").append(C);
+        currentC = isAbsolute ? C : currentC + C;
+        out.append("C").append(String.format("%.6f", C)).append(" ");
     }
     if(E != null){ 
-        out.append("E").append(E);
+        out.append("E").append(String.format("%.6f", E)).append(" ");
     }
     if(F != null){
-        out.append("F").append(F);
+        out.append("F").append(String.format("%.6f", F)).append(" ");
     }
-    out.append(comment);
+    try {
+        SecurityChecks.inPrintArea(this);
+    } catch (Exception e) {
+        System.err.println("Out of Bounds:" + e.getMessage());
+    }
+    out.append(comment.trim());
    
     return out.toString();
     
     }
-
     //File Management - move to new class later
     public void adjustFile() throws IOException{ 
         try(BufferedReader reader = new BufferedReader(new FileReader(IN));
@@ -138,26 +152,10 @@ public class PostProcessing{
                     writer.write(process(line));
                     writer.newLine();
                 }
-            writer.flush();
         }
     }
 
-
-
-
-
-
-
-    //Getters and Setters - Encapsulation
-    public void setCurrentX(double x){
-        currentX = x;
-    }
-     public void setCurrentY(double y){
-        currentY = y;
-    }
-     public void setCurrentZ(double z){
-        currentZ = z;
-    }
+    //Getters
     public double getCurrentX(){
         return currentX;
     }
@@ -167,6 +165,11 @@ public class PostProcessing{
     public double getCurrentZ(){
         return currentZ;
     }
-
+     public double getCurrentB(){
+        return currentB;
+    }
+     public double getCurrentC(){
+        return currentC;
+    }
 }
 

@@ -4,9 +4,8 @@ public class Run{
         if(args.length != 2){
             System.err.println("Please provide one Argument: nozzle offset and the input g-code file");
         }
-        PostProcessing run = new PostProcessing(Integer.parseInt(args[0]), new File(args[1]));
-        run.process();
+        PostProcessing run = new PostProcessing(Double.parseDouble(args[0]), new File(args[1]));
+        run.adjustFile();
         System.out.println("Output Written to output.gcode");
-        
     }
 }
