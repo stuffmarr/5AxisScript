@@ -30,7 +30,7 @@ public class SecurityChecks {
         }
     }
     public static boolean collisionChecks(PostProcessing object){
-        double clearanceR = Z_Clearance * Math.tan(Math.toRadians(ANGULAR_CLEARANCE));
+        double clearanceR = Z_CLEARANCE * Math.tan(Math.toRadians(ANGULAR_CLEARANCE));
         double clearanceZ = Z_CLEARANCE;
         return true;
     }
