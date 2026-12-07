@@ -15,7 +15,7 @@ public class PostProcessing{
     //Matches and captures X100, Y0.1, E.1, etc
     public static final Pattern AXIS_PATTERN = Pattern.compile("([A-Za-z])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))");
     //Matches and Caputures G1, G2
-    public static final Pattern G_PATTERN = Pattern.compile("(?i)^(?:G0?1 | G0?0)(\\s+.*)?$");
+    public static final Pattern G_PATTERN = Pattern.compile("(?i)^(?:G0?[123] | G0?0)(\\s+.*)?$");
     //Maintains state for absolute vs. relative switches
     private double currentB = 45.0;
     private double currentC = 45.0;

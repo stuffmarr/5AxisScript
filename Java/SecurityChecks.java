@@ -10,6 +10,8 @@ public class SecurityChecks {
     private static final double MAX_B = 180;
     private static final double MIN_C = 0;
     private static final double MAX_C = 180;
+    private static final double ANGULAR_CLEARANCE = 20;
+    private static final double Z_CLEARANCE = 20;
     public static void inPrintArea(PostProcessing object) throws Exception{
         if(!inRange(MIN_X, MAX_X, object.getCurrentX())){
             throw new Exception("X");
@@ -27,10 +29,12 @@ public class SecurityChecks {
             throw new Exception("C");
         }
     }
+    public static boolean collisionChecks(PostProcessing object){
+        double clearanceR = Z_Clearance * Math.tan(Math.toRadians(ANGULAR_CLEARANCE));
+        double clearanceZ = Z_CLEARANCE;
+        return true;
+    }
     public static boolean inRange(double min, double max, double num){
-        if(min <= num && min <= max){
-            return true;
-        }
-        return false;
+        return min <= num && min <= max;
     }
 }
