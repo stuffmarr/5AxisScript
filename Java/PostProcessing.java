@@ -15,7 +15,7 @@ public class PostProcessing{
     //Matches and captures X100, Y0.1, E.1, etc
     public static final Pattern AXIS_PATTERN = Pattern.compile("([A-Za-z])([+-]?(?:\\d+\\.?\\d*|\\.\\d+))");
     //Matches and Caputures G1, G2
-    public static final Pattern G_PATTERN = Pattern.compile("(?i)^(?:G0?[123] | G0?0)(\\s+.*)?$");
+    public static final Pattern G_PATTERN = Pattern.compile("(?i)^(?:G0?[123]|G0?0)(\\s+.*)?$");
     //Maintains state for absolute vs. relative switches
     private double currentB = 45.0;
     private double currentC = 45.0;
@@ -95,6 +95,8 @@ public class PostProcessing{
                 default -> nonAxis.append(axis).append(aMatcher.group(2)).append(" ");
             }
         }
+        B = currentB;
+        C = currentC;
     if(lastEnd < data.length()){
         String tail = data.substring(lastEnd);
         if(!tail.isBlank()){
@@ -120,11 +122,11 @@ public class PostProcessing{
         out.append("Z").append(String.format("%.6f", Z)).append(" ");
     }
     if(B != null){ 
-        currentB += isAbsolute ? B : currentB + B;
+        //currentB += isAbsolute ? B : currentB + B;
         out.append("B").append(String.format("%.6f", B)).append(" ");
     }
     if(C != null){
-        currentC = isAbsolute ? C : currentC + C;
+        //currentC = isAbsolute ? C : currentC + C;
         out.append("C").append(String.format("%.6f", C)).append(" ");
     }
     if(E != null){ 
